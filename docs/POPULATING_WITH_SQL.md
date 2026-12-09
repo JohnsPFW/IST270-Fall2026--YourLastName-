@@ -44,15 +44,18 @@ SELECT location_id, location_name, city
 FROM source_locations
 ORDER BY location_id;
 
-SELECT setval(
-  pg_get_serial_sequence('locations', 'location_id'),
-  (SELECT MAX(location_id) FROM locations),
-  true
-);
+-- This source file supplies IDs 1, 2, and 3; the next generated ID is 4.
+ALTER TABLE locations
+  ALTER COLUMN location_id RESTART WITH 4;
 
 DROP TABLE source_locations;
 COMMIT;
 ```
+
+For another table, inspect its largest loaded ID (for example,
+`SELECT MAX(customer_id) FROM customers;`) and restart that identity column at
+one more than that value. The fixed locations example uses 4 because its largest
+CSV ID is 3. You do not need arrays or a generated series to invent source rows.
 
 `/project-data` is a read-only mount in the PostgreSQL container, so this
 server-side `COPY` works from the pgAdmin Query Tool or from `psql`. It uses the
